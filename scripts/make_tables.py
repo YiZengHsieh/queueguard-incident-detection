@@ -18,7 +18,7 @@ def boldmax(rows, col, sel):
     b = max(rows[m][col][0] for m in sel if m in rows); return {m for m in sel if m in rows and round(rows[m][col][0], 3) == round(b, 3)}
 
 
-R = load(glob.glob(f"{CA}/net_[A-G].jsonl")); KS = ["auroc", "ap", "mt0.05.dr", "mt0.1.dr", "mt0.2.dr", "mt0.1.lead", "op0.1.dr", "op0.1.far_sensor_day", "val_ap"]; T = table(R, KS)
+R = load(glob.glob(f"{CA}/net_[A-H].jsonl")); KS = ["auroc", "ap", "mt0.05.dr", "mt0.1.dr", "mt0.2.dr", "mt0.1.lead", "op0.1.dr", "op0.1.far_sensor_day", "val_ap"]; T = table(R, KS)
 NUM["net"] = {f"{d}/{m}": {k: v[k] for k in KS} for (d, m), v in T.items()}
 main = ["residual", "snd", "cusum_rule", "logreg", "gbdt", "tcn", "gru", "stgcn", "gwnet", "full", "no_cusum", "page", "no_graph", "sym_graph", "neither", "gbdt_ev", "gbdt_page"]
 L = []
@@ -67,7 +67,7 @@ open(f"{OUT}/tab_ft.tex", "w").write("\n".join(L) + "\n")
 
 # day-block bootstrap of seed-averaged differences (thresholds re-derived in every replicate)
 Z = np.load(f"{CA}/ft_cv.npz"); rng = np.random.default_rng(1); avg = lambda m: [Z[k] for k in Z.files if k.rsplit("_", 1)[0] == m][: 1 if m == "gbdt" else 5]
-ref = {m: avg(m) for m in ("full", "gbdt_ev", "gwnet", "tcn", "california", "gbdt", "clock", "no_cusum", "no_graph", "neither", "page")}
+ref = {m: avg(m) for m in ("full", "gbdt_ev", "gwnet", "tcn", "california", "gbdt", "clock", "no_cusum", "no_graph", "neither", "page", "no_lag", "no_reset")}
 from sklearn.metrics import average_precision_score, roc_auc_score
 def precompute(s):
     """Per-day false alarms and detected reports on a fixed threshold grid; replicates then only sum over days."""
@@ -88,14 +88,14 @@ for b in range(2000):
 B = {m: np.array(v) for m, v in B.items()}; NUM["boot"] = {}
 for m in ref:
     if m == "full": NUM["boot"]["full"] = {k: np.quantile(B[m][:, i], [.025, .975]).tolist() for i, k in enumerate(("auroc", "auprc", "dr0.25", "dr0.5"))}; continue
-    D_ = B["full"] - B[m]; NUM["boot"][m] = {k: [float(D_[:, i].mean())] + np.quantile(D_[:, i], [.025, .975]).tolist() for i, k in enumerate(("auroc", "auprc", "dr0.25", "dr0.5"))}
-NUM["boot_T"] = {m: {k: [float((B["gbdt_ev"] - B[m])[:, i].mean())] + np.quantile((B["gbdt_ev"] - B[m])[:, i], [.025, .975]).tolist() for i, k in enumerate(("auroc", "auprc", "dr0.25", "dr0.5"))} for m in ref if m != "gbdt_ev"}
+    D_ = B["full"] - B[m]; NUM["boot"][m] = {k: [S["full"][k][0] - S[m][k][0]] + np.quantile(D_[:, i], [.025, .975]).tolist() for i, k in enumerate(("auroc", "auprc", "dr0.25", "dr0.5"))}
+NUM["boot_T"] = {m: {k: [S["gbdt_ev"][k][0] - S[m][k][0]] + np.quantile((B["gbdt_ev"] - B[m])[:, i], [.025, .975]).tolist() for i, k in enumerate(("auroc", "auprc", "dr0.25", "dr0.5"))} for m in ref if m != "gbdt_ev"}
 for f in ("ft_occ", "ft_off"):
     if os.path.exists(f"{CA}/{f}.npz"):
         q, *_ = summarise(f"{CA}/{f}.npz", None if f == "ft_occ" else [i for i, d in enumerate(FT["days"]) if d in (10, 11, 15, 16, 25)])
         NUM[f] = {m: {k: (float(np.nanmean([r[k] for r in v])), float(np.nanstd([r[k] for r in v])), len(v)) for k in K} for m, v in q.items()}
 L = []; sg = lambda v, k, d: f"{v*k:+.{d}f}".replace("-", "$-$").replace("+", "$+$")
-for m, nm in (("california", "California \\#7"), ("gbdt", "GBDT"), ("gwnet", "Graph WaveNet"), ("tcn", "TCN"), ("clock", "Clock only"), ("no_cusum", "w/o CUSUM"), ("page", "Page CUSUM"), ("no_graph", "w/o graph"), ("neither", "w/o both")):
+for m, nm in (("california", "California \\#7"), ("gbdt_ev", "QueueGuard-T"), ("gbdt", "GBDT"), ("gwnet", "Graph WaveNet"), ("tcn", "TCN"), ("clock", "Clock only"), ("no_cusum", "w/o CUSUM"), ("page", "Page CUSUM"), ("no_reset", "no reset gate"), ("no_graph", "w/o graph"), ("no_lag", "no lag kernel"), ("neither", "w/o both")):
     b = NUM["boot"][m]; c = [nm] + [f"{sg(b[q][0], k, d)} [{sg(b[q][1], k, d)}, {sg(b[q][2], k, d)}]" for q, k, d in (("auprc", 1, 3), ("dr0.25", 100, 1))]
     if m == "no_cusum": L.append("\\midrule")
     L.append(" & ".join(c) + " \\\\")

@@ -10,8 +10,10 @@ Queue-Onset Warning and Incident Detection".
 | `queueguard/models.py` | Leaky-resetting CUSUM, directed diffusion, QueueGuard, TCN, GRU, STGCN, Graph WaveNet |
 | `queueguard/classical.py` | Residual rule, SND, fixed CUSUM, logistic regression, boosted trees |
 | `queueguard/metrics.py`, `train.py` | Matched false-alarm-rate metrics; training on day-long sequences |
-| `scripts/` | Download, experiments, tables, figures |
-| `results/` | One JSON line per run, I-24 out-of-fold scores, `numbers.json` behind the tables |
+| `scripts/` | Download, experiments, tables, figures; `profile_cost.py` measures parameters, training time and latency |
+| `results/net_*.jsonl` | One JSON line per run (`net_C`: tree version and label sensitivity, `net_H`: symmetric correlation graph) |
+| `results/ft_*.npz` | I-24 scores: `ft_cv` cross-validation, `ft_off` five-day split, `ft_occ` occupancy input |
+| `results/cost.json`, `numbers.json` | Cost table; all numbers behind the other tables |
 | `tests/` | Causality, Propositions 1-3, event accounting |
 
 ## Reproduce

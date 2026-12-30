@@ -37,7 +37,7 @@ def test_propositions():
         assert s <= mu / (1 - lam) + 1e-9
         n = 0
         while s > 0: s = max(0., a * s - c); n += 1
-        assert n <= math.ceil(math.log(1 + mu / ((1 - lam) * c)) / math.log(1 / a) - 1e-9)
+        assert n <= math.ceil(math.log(1 + mu / c * (1 - a) / (1 - lam)) / math.log(1 / a) - 1e-9)
         h = g.uniform(.01, .95) * mu / (1 - lam); s, t = 0., 0
         while s < h - 1e-12: s = lam * s + mu; t += 1
         assert t == math.ceil(math.log(1 - h * (1 - lam) / mu) / math.log(lam) - 1e-9)

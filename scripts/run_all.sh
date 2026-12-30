@@ -9,6 +9,8 @@ $N $C/net_B.jsonl $D --models tcn,gru,stgcn,gwnet --seeds 0,1,2
 $N $C/net_D.jsonl $D --models sym_graph,corr_graph,down_only,no_norm --seeds 0,1,2
 $N $C/net_C.jsonl $D --models gbdt_ev,gbdt_page --seeds 0,1,2
 for s in "--drop 0.35" "--drop 0.55" "--h 6"; do $N $C/net_C.jsonl --data metrla,pemsbay --models full,no_cusum,no_graph,neither --seeds 0,1 $s; done
+$N $C/net_H.jsonl --data metrla,pemsbay --save $C/pred --models corr_sym --seeds 0,1,2
+python scripts/profile_cost.py $C/cost.json
 F="python scripts/run_ftaed.py"
 $F $C/ft_cv.npz --models clock,residual,snd,cusum_rule,california
 $F $C/ft_cv.npz --models full,no_cusum,no_graph,neither,page,gbdt,gbdt_ev --seeds 0,1,2,3,4

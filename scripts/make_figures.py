@@ -49,7 +49,7 @@ def motivation():
         e = net(n); T, N = e.r.shape; O = np.zeros((T, N)); o = np.array(e.onsets); O[o[:, 0], o[:, 1]] = 1; jj, ii = np.where(e.A > 0); base = O.mean()
         r = [(O[max(l, 0):T + min(l, 0)][:, jj] * O[max(-l, 0):T - max(l, 0)][:, ii]).sum() / O[:, ii].sum() / base for l in lags]
         b.plot(lags * 5, r, st[n], color="#1F5F91", label=NETS[n], marker="o", ms=2); ALL[n] = r
-    b.set_yscale("log"); b.axvline(0, color="0.6", lw=.7); b.set_xlabel("Onset at $j$ minus onset at downstream sensor $i$ (min)"); b.set_ylabel("Onset rate / base rate"); b.set_ylim(1, 300)
+    b.set_yscale("log"); b.axvline(0, color="0.6", lw=.7); b.set_xlabel("Onset at $j$ minus downstream onset (min)"); b.set_ylabel("Onset rate / base rate"); b.set_ylim(1, 300)
     b.legend(loc="upper left", handlelength=2.6); letter(b, "b", -.2); json.dump({k: [float(x) for x in v] for k, v in ALL.items()}, open(f"{CA}/onset_lag.json", "w"))
     save(f, "motivation")
 
@@ -97,12 +97,12 @@ def net_curves():
 
 @fig
 def ablation():
-    R = load_rows(glob.glob(f"{CA}/net_[A-G].jsonl")); order = ["full", "no_lag", "down_only", "sym_graph", "corr_graph", "no_reset", "no_leak", "page", "no_norm", "no_cusum", "no_graph", "neither"]
+    R = load_rows(glob.glob(f"{CA}/net_[A-H].jsonl")); order = ["full", "no_lag", "down_only", "sym_graph", "corr_graph", "no_reset", "no_leak", "page", "no_norm", "no_cusum", "no_graph", "neither"]
     nm = {"full": "QueueGuard", "no_lag": "no lag kernel", "down_only": "downstream only", "sym_graph": "undirected road graph", "corr_graph": "correlation graph", "no_reset": "no reset gate", "no_leak": "no forgetting",
           "page": "Page recursion", "no_norm": "no channel norm", "no_cusum": "no CUSUM", "no_graph": "no graph", "neither": "neither"}
     f, ax = plt.subplots(1, 3, figsize=(7.16, 2.55), sharey=True, gridspec_kw=dict(wspace=.1))
     for x, d, l in zip(ax, NETS, "abc"):
-        base = np.mean([r["ap"] for r in R if r["data"] == d and r["model"] == "full"]); x.axvline(0, color="0.6", lw=.8)
+        base = np.mean([r["ap"] for r in R if r["data"] == d and r["model"] == "full" and r["drop"] == .45 and r["h"] == 3]); x.axvline(0, color="0.6", lw=.8)
         for i, m in enumerate(order):
             v = np.array([r["ap"] for r in R if r["data"] == d and r["model"] == m and r["drop"] == .45 and r["h"] == 3])
             if not len(v): continue

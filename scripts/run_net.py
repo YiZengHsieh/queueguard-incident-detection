@@ -14,7 +14,7 @@ def makers(net):
     up = A.T / np.maximum(A.T.sum(1, keepdims=True), 1e-6)
     return {"full": q(), "no_cusum": q(cusum=False), "no_graph": q(graph=False), "no_leak": q(leak=False),
             "no_reset": q(reset=False), "page": q(leak=False, reset=False), "no_lag": q(lag=False), "no_norm": q(norm=False),
-            "sym_graph": q(sym), "corr_graph": q(cor), "down_only": q(both=False), "neither": q(cusum=False, graph=False),
+            "sym_graph": q(sym), "corr_graph": q(cor), "corr_sym": q(D.symmetrise(cor)), "down_only": q(both=False), "neither": q(cusum=False, graph=False),
             "tcn": lambda: M.TCN(n), "gru": lambda: M.GRU(n), "stgcn": lambda: M.STGCN(n, A), "gwnet": lambda: M.GWNet(n, A)}
 
 

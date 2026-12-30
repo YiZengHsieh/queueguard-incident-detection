@@ -1,0 +1,47 @@
+{
+ "metrla/tcn": {
+  "params": 10467,
+  "latency_ms": 2.489924499982976,
+  "train_s": 184.7816023826599
+ },
+ "metrla/gru": {
+  "params": 4449,
+  "latency_ms": 1.9453634999706537,
+  "train_s": 129.6635823249817
+ },
+ "metrla/stgcn": {
+  "params": 15873,
+  "latency_ms": 3.692360499996994,
+  "train_s": 97.56650042533875
+ },
+ "metrla/gwnet": {
+  "params": 18997,
+  "latency_ms": 8.197508500018102,
+  "train_s": 234.14122414588928
+ },
+ "metrla/full": {
+  "params": 9471,
+  "latency_ms": 1.1156164999874818,
+  "train_s": 44.68822240829468
+ },
+ "pemsbay/tcn": {
+  "params": 10467,
+  "latency_ms": 3.8645149999751993
+ },
+ "pemsbay/gru": {
+  "params": 4449,
+  "latency_ms": 2.786674500043773
+ },
+ "pemsbay/stgcn": {
+  "params": 15873,
+  "latency_ms": 6.009329999983493
+ },
+ "pemsbay/gwnet": {
+  "params": 21357,
+  "latency_ms": 15.561318500033394
+ },
+ "pemsbay/full": {
+  "params": 9707,
+  "latency_ms": 1.396125999974629
+ }
+}
