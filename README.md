@@ -1,21 +1,30 @@
-# QueueGuard: Unrolled CUSUM Incident Detection
+# QueueGuard
 
-Code for "QueueGuard: Unrolled Cumulative-Sum Learning With Graph-Diffused
-Robust Residuals for Freeway Incident Onset Detection From Loop-Detector
-Speeds" (IEEE T-ITS draft, small-scale CPU validation).
+Code and saved results for "QueueGuard: Unrolled Cumulative-Sum Learning With Directed Graph Diffusion for Freeway
+Queue-Onset Warning and Incident Detection".
 
-## Setup
-```
-python -m venv venv && pip install -r requirements.txt
-```
-Datasets: METR-LA, PEMS-BAY (h5) and PEMS08 (npz) public benchmarks; place
-them under the path configured in `data.py` (`DATA_ROOT`).
+| Path | Content |
+| --- | --- |
+| `queueguard/data.py` | METR-LA, PEMS-BAY, PEMS08: residuals, onset labels, at-risk mask, directed road graphs |
+| `queueguard/ftaed.py` | FT-AED (I-24): real crash reports, detection windows, event metrics, California #7 |
+| `queueguard/models.py` | Leaky-resetting CUSUM, directed diffusion, QueueGuard, TCN, GRU, STGCN, Graph WaveNet |
+| `queueguard/classical.py` | Residual rule, SND, fixed CUSUM, logistic regression, boosted trees |
+| `queueguard/metrics.py`, `train.py` | Matched false-alarm-rate metrics; training on day-long sequences |
+| `scripts/` | Download, experiments, tables, figures |
+| `results/` | One JSON line per run, I-24 out-of-fold scores, `numbers.json` behind the tables |
+| `tests/` | Causality, Propositions 1-3, event accounting |
 
-## Run
+## Reproduce
 ```
-OMP_NUM_THREADS=1 python train.py   # trains all models, writes results/results.json
-python eval.py figs                 # regenerates all paper figures
+pip install -r requirements.txt
+bash scripts/download_data.sh data
+python tests/test_core.py
+QG_DATA=data bash scripts/run_all.sh cache
 ```
-Seed 42, CPU single thread. Proxy incident labels are rule-derived weak
-labels (see `data.py` docstring and the paper's Limitations section); they are
-not official incident logs.
+All settings are in the command lines of `scripts/run_all.sh` and in the defaults of the two run scripts.
+To rebuild only the tables from the saved results: `python scripts/make_tables.py results out/tables`
+(needs `QG_DATA` for the I-24 labels). Figures 3 and 4 also need the model files that `run_all.sh` writes.
+
+## Your own incident records
+Write a loader that returns the dictionary of `ftaed.load()` (`speed` and `occ` as day x step x station arrays, `mm` as
+station positions, `events` as `(day index, minute, kind)`), and the rest of `run_ftaed.py` applies unchanged.

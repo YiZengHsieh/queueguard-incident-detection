@@ -1,6 +1,7 @@
-torch
+torch>=2.2
 numpy
 scipy
-scikit-learn
+pandas
+scikit-learn>=1.4
 matplotlib
 h5py

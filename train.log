@@ -1,7 +1,0 @@
-/home/hatch/workspace/github-code/2026-12-24-tits-paper1/train.py:76: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
-Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
-  tot += float(loss) * len(b)
-metrla done 287.8528001308441
-pemsbay done 286.2908761501312
-pems08 done 286.37705731391907
-ALL DONE
